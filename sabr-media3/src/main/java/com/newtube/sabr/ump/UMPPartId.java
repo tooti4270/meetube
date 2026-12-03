@@ -5,6 +5,8 @@ public final class UMPPartId {
     public static final int MEDIA_HEADER = 20;
     public static final int MEDIA = 21;
     public static final int MEDIA_END = 22;
+    // NEWTUBE(live-sabr-phase2): a live stream's head (see SabrLiveHeadProtocol).
+    public static final int LIVE_METADATA = 31;
     public static final int NEXT_REQUEST_POLICY = 35;
     public static final int FORMAT_INITIALIZATION_METADATA = 42;
     public static final int SABR_REDIRECT = 43;

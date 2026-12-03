@@ -26,10 +26,20 @@ public final class SabrStreamInfo {
     final Uri endpoint;
     final ByteString config;
     final StreamerContext.ClientInfo client;
+    // NEWTUBE(live-sabr-phase2): the answer's PO token, decoded; null when the answer carried
+    // none (or an undecodable one). Sent in the streamer context, as upstream's requests send it.
+    final ByteString poToken;
 
     public SabrStreamInfo(String videoId, long durationUs, String endpoint, String encodedConfig,
             String clientName, String clientVersion, String osName, String osVersion,
             List<Track> tracks) {
+        this(videoId, durationUs, endpoint, encodedConfig, null, clientName, clientVersion,
+                osName, osVersion, tracks);
+    }
+
+    public SabrStreamInfo(String videoId, long durationUs, String endpoint, String encodedConfig,
+            String encodedPoToken, String clientName, String clientVersion, String osName,
+            String osVersion, List<Track> tracks) {
         if (videoId == null || !videoId.matches("[A-Za-z0-9_-]{11}") || durationUs <= 0
                 || durationUs > 7L * 24 * 60 * 60 * 1_000_000) {
             throw new IllegalArgumentException("Invalid SABR VOD identity/duration");
@@ -74,6 +84,19 @@ public final class SabrStreamInfo {
         this.videoId = videoId;
         this.durationUs = durationUs;
         this.endpoint = uri;
+        // The token is advisory metadata (the config above is not): an undecodable one is
+        // treated as absent rather than invalidating otherwise-good stream info.
+        ByteString decodedPoToken = null;
+        if (encodedPoToken != null && !encodedPoToken.isEmpty() && encodedPoToken.length() <= 16_384) {
+            try {
+                decodedPoToken = ByteString.copyFrom(
+                        Base64.decode(encodedPoToken, Base64.URL_SAFE | Base64.NO_WRAP));
+                if (decodedPoToken.isEmpty()) decodedPoToken = null;
+            } catch (IllegalArgumentException ignored) {
+                decodedPoToken = null;
+            }
+        }
+        this.poToken = decodedPoToken;
         this.tracks = Collections.unmodifiableList(new ArrayList<>(tracks));
     }
 
