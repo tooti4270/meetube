@@ -103,6 +103,9 @@ final class SabrProtocol {
             abr.setAudioTrackId(track.audioTrackId);
         }
         StreamerContext.Builder context = StreamerContext.newBuilder().setClientInfo(info.client);
+        // NEWTUBE(live-sabr-phase2): upstream's SABR requests carry the answer's PO token in
+        // the streamer context; this module previously sent none.
+        if (info.poToken != null && !info.poToken.isEmpty()) context.setPoToken(info.poToken);
         if (!state.cookie.isEmpty()) context.setPlaybackCookie(state.cookie);
         for (int type : state.sendContexts) {
             SabrContextUpdate value = state.contexts.get(type);

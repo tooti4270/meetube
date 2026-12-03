@@ -156,6 +156,10 @@ public class MobileMainApplication extends MainApplication {
         if (isPhoenixProcess()) {
             return;
         }
+        // NEWTUBE(live-sabr-phase2): the SABR live head source, installed at process start so a
+        // live answer's dash info can be asked from its SABR stream before any player (and its
+        // Media3SourceFactory, which also installs it) exists.
+        com.newtube.mobile.player.SabrLiveHeadFetcher.install();
         // MEETUNE(play mode): songs play by MeeTune's own mode; MeeTube's Autoplay is for videos.
         com.liskovsoft.smartyoutubetv2.common.app.models.playback.QueuePlaybackMode.setOwnMode(video ->
                 com.newtube.mobile.ui.meetune.MeeTune.isMusic(video)
