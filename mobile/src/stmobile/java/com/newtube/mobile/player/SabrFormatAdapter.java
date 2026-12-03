@@ -68,6 +68,8 @@ final class SabrFormatAdapter {
         MediaItemFormatInfo.ClientInfo client = info.getClientInfo();
         return new SabrStreamInfo(info.getVideoId(), Math.multiplyExact(number(info.getLengthSeconds(), -1), 1_000_000),
                 info.getServerAbrStreamingUrl(), info.getVideoPlaybackUstreamerConfig(),
+                // NEWTUBE(live-sabr-phase2): the answer's PO token, for the streamer context.
+                info.getPoToken(),
                 client.getClientName(), client.getClientVersion(), client.getOsName(), client.getOsVersion(), tracks);
     }
 

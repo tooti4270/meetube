@@ -405,6 +405,9 @@ public class Media3SourceFactory {
         // Network identity, the persisted media-path verdicts (Cronet / IPv6 stalls per network
         // attachment), their background re-probes and the preconnect route. No I/O here.
         MediaPathRouting.attach(mContext);
+        // NEWTUBE(live-sabr-phase2): upstream installs its SABR live head source from its media
+        // source factory; idempotent, and MobileMainApplication installs it too, earlier.
+        SabrLiveHeadFetcher.install();
         mMediaOkHttpClient = MediaHttpClient.create(OkHttpManager.instance().getClient());
         OkHttpDataSource.Factory okHttp = new OkHttpDataSource.Factory(mMediaOkHttpClient)
                 .setUserAgent(USER_AGENT)
