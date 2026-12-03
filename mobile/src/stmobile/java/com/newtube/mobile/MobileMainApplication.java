@@ -455,6 +455,17 @@ public class MobileMainApplication extends MainApplication {
         // Web-minted token can never be appended to a non-Web client's media URLs.
         // Re-measure with: adb shell setprop debug.arc.player_pot 1 (then force-stop).
 
+        // TOKEN DEFAULT (all builds, NEWTUBE(live-pot-phase1)): the web-pot session is built by
+        // PoTokenWebView4 - upstream's port of bgutil PR #243: the youtube.com homepage's
+        // challenge with that page's ytcfg/EVENT_ID, then /att/get, then the legacy generator.
+        // MediaServiceCore's PoTokenGeneratorSwitch now defaults to V4 as well; this explicit
+        // selection runs before the token warm-up below so a release build can never fall back
+        // to PoTokenWebView's WAA Create challenge as its default. The provider still falls
+        // back to the legacy generator when a V4 build fails. Debug/benchmark builds may A/B
+        // the legacy generator with debug.arc.pot_gen=legacy (see the playground block below).
+        com.liskovsoft.youtubeapi.app.potokennp2.misc.PoTokenGeneratorSwitch.select(
+                com.liskovsoft.youtubeapi.app.potokennp2.misc.PoTokenGeneratorSwitch.V4);
+
         // 403 PLAYGROUND (debug and benchmark builds): force one /player client and disable the
         // fallback ring so client/token behavior is independently measurable on the connected
         // device. Benchmark builds too since the in-app source benchmark (netbench phase 1): only
@@ -477,15 +488,14 @@ public class MobileMainApplication extends MainApplication {
                 android.util.Log.w("NetPath", "hls for vod disabled (debug)");
             }
 
-            // TOKEN SWITCH: "v4" builds the web-pot session with PoTokenWebView4 (upstream's port of
-            // bgutil PR #243: the youtube.com homepage's challenge with that page's ytcfg/EVENT_ID,
-            // then /att/get, then the current generator) instead of PoTokenWebView's WAA Create, to
-            // measure it on the device before it becomes a default. The web-pot-session line says
-            // which challenge minted (challenge=homepage|att-get|legacy). Set before the warm-up below.
-            if ("v4".equals(getDebugSystemProperty("debug.arc.pot_gen"))) {
+            // TOKEN SWITCH (NEWTUBE(live-pot-phase1)): V4 is the default in every build now
+            // (see TOKEN DEFAULT above); "legacy" A/B-selects PoTokenWebView's WAA Create
+            // generator for a comparison run. The web-pot-session line says which challenge
+            // minted (challenge=homepage|att-get|legacy). Set before the warm-up below.
+            if ("legacy".equals(getDebugSystemProperty("debug.arc.pot_gen"))) {
                 com.liskovsoft.youtubeapi.app.potokennp2.misc.PoTokenGeneratorSwitch.select(
-                        com.liskovsoft.youtubeapi.app.potokennp2.misc.PoTokenGeneratorSwitch.V4);
-                android.util.Log.w("NetPath", "pot generator v4 enabled (debug)");
+                        com.liskovsoft.youtubeapi.app.potokennp2.misc.PoTokenGeneratorSwitch.LEGACY);
+                android.util.Log.w("NetPath", "pot generator legacy enabled (debug)");
             }
 
             // READINESS ROLLBACK: "0" stops holding back the media of answers with pre-roll ads
